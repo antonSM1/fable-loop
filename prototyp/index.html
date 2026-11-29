@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fable Loop Prototyp</title>
+<!--
+  Fable Loop: klickbarer App-Prototyp (Entwurf vom 16.11.2026)
+  Eigenständige Datei: einfach im Browser öffnen (Doppelklick). Kein Build, keine externen Abhängigkeiten.
+  Alle Serien, Preise und die Marke sind erfunden bzw. Beispielwerte. Keine echte Zahlung.
+-->
+<style>
+  :root{
+    --bg:#0B0B0F; --fg:#F5F3EE; --muted:rgba(245,243,238,0.7); --card:#17171D;
+    --accent:#FF6B3D; --accent2:#FF8A63; --gold:#FFB23D; --ink:#141413;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#1E1E24;color:var(--fg);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{display:flex;align-items:center;justify-content:center;gap:40px;padding:24px;flex-wrap:wrap}
+  .display{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+  button{font-family:inherit;cursor:pointer}
+
+  .phone{width:390px;height:844px;position:relative;overflow:hidden;background:var(--bg);
+    border-radius:36px;box-shadow:0 20px 60px rgba(0,0,0,.5);user-select:none;-webkit-user-select:none;flex:none}
+  @media (max-width:500px){
+    body{padding:0;display:block;background:var(--bg)}
+    .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+    .help{display:none}
+  }
+
+  .stage{position:absolute;inset:0;touch-action:none;cursor:grab;transition:background .3s}
+  .glow{position:absolute;top:150px;left:50%;margin-left:-130px;width:260px;height:260px;border-radius:50%;transition:background .3s}
+  .epnum{position:absolute;top:420px;left:0;right:0;text-align:center;font-size:140px;font-weight:700;color:rgba(245,243,238,.05);line-height:1}
+  .scene{position:absolute;top:250px;left:40px;right:40px;text-align:center;pointer-events:none}
+  .scene small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .scene p{margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:500}
+
+  .top{position:absolute;top:0;left:0;right:0;padding:14px 16px 0;display:flex;flex-direction:column;gap:12px;z-index:2}
+  .segs{display:flex;gap:4px}
+  .segs i{flex:1;height:3px;border-radius:2px;background:rgba(245,243,238,.25)}
+  .segs i.on{background:var(--fg)}
+  .bar{display:flex;align-items:center;justify-content:space-between}
+  .tabs{display:flex;gap:16px;align-items:baseline}
+  .tabs b{font-size:17px}.tabs span{font-size:15px;color:var(--muted)}
+  .pill{height:36px;min-width:44px;padding:0 12px;border-radius:18px;color:var(--fg);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .pill.lang{border:1px solid rgba(245,243,238,.35);background:rgba(11,11,15,.4);font-size:13px}
+  .pill.tok{border:none;background:rgba(11,11,15,.55)}
+  .brand{align-self:flex-start;padding:5px 10px;border-radius:6px;background:rgba(245,243,238,.14);font-size:12px;font-weight:500}
+
+  .toast{position:absolute;top:120px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:20px;background:var(--fg);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap;z-index:7}
+
+  .arrow{position:absolute;top:400px;width:44px;height:44px;border-radius:22px;border:none;background:rgba(11,11,15,.35);color:var(--fg);display:flex;align-items:center;justify-content:center;z-index:2}
+  .arrow.l{left:8px}.arrow.r{right:8px}
+
+  .side{position:absolute;right:10px;bottom:200px;display:flex;flex-direction:column;gap:14px;align-items:center;z-index:2}
+  .side button{width:48px;border:none;background:none;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
+
+  .info{position:absolute;left:16px;right:76px;bottom:92px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:2}
+  .genre{font-size:12px;color:rgba(245,243,238,.75)}
+  .title{font-size:24px;font-weight:700;line-height:1.15}
+  .eprow{display:flex;gap:8px;align-items:center;font-size:14px}
+  .eprow b{font-weight:600}
+  .badge{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700}
+  .eptitle{font-size:14px;line-height:1.4;color:rgba(245,243,238,.85)}
+  .hint{margin-top:4px;font-size:12px;color:var(--accent2);font-weight:600}
+
+  nav{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--bg);border-top:1px solid rgba(245,243,238,.1);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:3}
+  nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);text-decoration:none;font-size:11px}
+  nav a.cur{color:var(--fg);font-weight:600}
+
+  .overlay{position:absolute;inset:0;z-index:5;display:none}
+  .overlay.show{display:flex}
+  .paywall{background:rgba(11,11,15,.55);align-items:center;justify-content:center;padding:24px}
+  .pwcard{width:100%;padding:28px 24px 20px;border-radius:20px;background:var(--card);border:1px solid rgba(245,243,238,.12);display:flex;flex-direction:column;gap:14px;text-align:center}
+  .pwcard h2{margin:0;font-size:22px}
+  .pwcard p{margin:0;font-size:15px;line-height:1.45;color:rgba(245,243,238,.8)}
+  .pwcard .bal{font-size:13px;color:var(--muted)}
+  .btn{height:52px;border-radius:26px;border:none;background:var(--accent);color:var(--ink);font-size:16px;font-weight:700}
+  .btn2{height:44px;border-radius:22px;border:1px solid rgba(245,243,238,.3);background:none;color:var(--fg);font-size:14px;font-weight:600}
+  .btn3{height:44px;border:none;background:none;color:rgba(245,243,238,.75);font-size:13px}
+
+  .shop{background:rgba(11,11,15,.6);flex-direction:column;justify-content:flex-end;z-index:6}
+  .sheet{padding:20px 20px 28px;border-radius:24px 24px 0 0;background:var(--card);display:flex;flex-direction:column;gap:12px}
+  .sheet .head{display:flex;justify-content:space-between;align-items:center}
+  .sheet h2{margin:0;font-size:22px}
+  .close{width:44px;height:44px;border-radius:22px;border:none;background:rgba(245,243,238,.08);color:var(--fg);display:flex;align-items:center;justify-content:center}
+  .pack{height:64px;padding:0 18px;border-radius:14px;border:1px solid rgba(245,243,238,.15);background:rgba(245,243,238,.04);color:var(--fg);display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .pack.pop{border-color:var(--accent)}
+  .pack span{display:flex;flex-direction:column;gap:2px}
+  .pack b{font-size:16px}.pack small{font-size:12px;color:var(--muted)}
+  .fine{font-size:11px;color:var(--muted);text-align:center}
+
+  .help{max-width:320px;font-size:14px;line-height:1.5;color:#D8D6D0}
+  .help h1{font-size:22px;margin:0 0 8px;color:var(--fg)}
+  .help ul{padding-left:18px;margin:8px 0 16px}
+  .help .note{font-size:12px;color:#A9A7A2}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="stage" id="stage">
+    <div class="glow" id="glow" aria-hidden="true"></div>
+    <div class="epnum display" id="epnum" aria-hidden="true">01</div>
+    <div class="scene"><small>Platzhalter KI-Szene</small><p id="scene"></p></div>
+  </div>
+
+  <div class="top">
+    <div class="segs" id="segs"></div>
+    <div class="bar">
+      <div class="tabs"><b>Für dich</b><span>Neu</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="pill lang" id="langBtn" aria-label="Sprache wechseln">DE</button>
+        <button class="pill tok" id="tokBtn" aria-label="Token-Guthaben, Shop öffnen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB23D" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H10"/></svg>
+          <span id="tokens">10</span>
+        </button>
+      </div>
+    </div>
+    <div class="brand" id="brand" hidden>Präsentiert von [MARKE]</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <button class="arrow l" id="prevBtn" aria-label="Vorherige Folge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="arrow r" id="nextBtn" aria-label="Nächste Folge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+
+  <div class="side">
+    <button id="likeBtn" aria-label="Serie merken"><svg id="likeIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5F3EE" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Merken</span></button>
+    <button id="shareBtn" aria-label="Teilen"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg><span>Teilen</span></button>
+    <button id="seriesBtn" aria-label="Nächste Serie"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Serie</span></button>
+  </div>
+
+  <div class="info">
+    <div class="genre" id="genre"></div>
+    <div class="title display" id="title"></div>
+    <div class="eprow"><b id="eplabel"></b><span class="badge" id="badge"></span></div>
+    <div class="eptitle" id="eptitle"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <nav aria-label="Hauptnavigation">
+    <a href="#" class="cur" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10.5 9.5l4 2.5-4 2.5z"/></svg>Feed</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Entdecken</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Meine Serien</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</a>
+  </nav>
+
+  <div class="overlay paywall" id="paywall">
+    <div class="pwcard">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FF6B3D" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="align-self:center"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <h2 class="display">Wie geht es weiter?</h2>
+      <p id="pwText"></p>
+      <div class="bal">Dein Guthaben: <span id="pwTokens"></span> Tokens</div>
+      <button class="btn" id="unlockBtn">Für 5 Tokens freischalten</button>
+      <button class="btn2" id="pwShop1">Tokens kaufen</button>
+      <button class="btn" id="pwShop2" hidden>Tokens kaufen</button>
+      <button class="btn3" id="backBtn">Zurück zu Folge 3</button>
+    </div>
+  </div>
+
+  <div class="overlay shop" id="shop">
+    <div class="sheet" role="dialog" aria-label="Token-Shop">
+      <div class="head"><h2 class="display">Tokens kaufen</h2>
+        <button class="close" id="closeShop" aria-label="Shop schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="fine" style="text-align:left;font-size:13px">1 Folge = 5 Tokens. Guthaben: <span id="shopTokens"></span></div>
+      <div id="packs" style="display:flex;flex-direction:column;gap:12px"></div>
+      <div class="fine">Beispielpreise. Demo, keine echte Zahlung.</div>
+    </div>
+  </div>
+</div>
+
+<aside class="help">
+  <h1 class="display">Fable Loop: Prototyp</h1>
+  <div>Erster Entwurf der App. Jeder Beitrag im Feed ist eine Mini-Serie.</div>
+  <ul>
+    <li><b>Hoch/runter wischen</b> oder scrollen: nächste/vorherige Serie</li>
+    <li><b>Nach links wischen</b> oder Pfeil rechts: nächste Folge (Pfeiltasten gehen auch)</li>
+    <li><b>Folge 1–3 gratis</b>, ab Folge 4 Paywall mit Tokens</li>
+    <li>Start mit 10 Willkommens-Tokens, danach Token-Shop</li>
+    <li><b>DE/EN</b> oben rechts: Sprachversion</li>
+    <li>Serie 3 zeigt eine <b>Marken-Platzierung</b></li>
+  </ul>
+  <div class="note">Annahmen: 5 Tokens pro Folge, 50 Tokens = 2,99 € (Beispielpreise). Videos sind Platzhalter für KI-Szenen. Serien und Marke sind erfunden. Keine echte Zahlung.</div>
+</aside>
+
+<script>
+(function(){
+  var SERIES = [
+    { title:{de:'Das Erbe von Falkenau',en:'The Falkenau Inheritance'}, genre:{de:'Familiendrama · Alpen',en:'Family drama · Alps'},
+      total:12, bg:'#17202E', glow:'#22324A', brand:false, eps:[
+      {t:{de:'Das Testament',en:'The Will'}, s:{de:'Anna erbt alles. Ihre Brüder erfahren es bei der Beerdigung.',en:'Anna inherits everything. Her brothers find out at the funeral.'}},
+      {t:{de:'Der Fremde im Schnee',en:'The Stranger in the Snow'}, s:{de:'Ein Mann steht vor dem Schloss und behauptet, der wahre Erbe zu sein.',en:'A man at the gate claims to be the true heir.'}},
+      {t:{de:'Was Vater verschwieg',en:'What Father Kept Quiet'}, s:{de:'Im Tresor liegt ein zweites Testament. Mit einem anderen Namen.',en:'The safe holds a second will. With a different name.'}},
+      {t:{de:'Die Nacht im Turm',en:'Night in the Tower'}, s:{de:'Der Turm brennt. Jemand hat das Feuer gelegt.',en:'The tower is on fire. Someone set it.'}}
+    ]},
+    { title:{de:'Mallorca Nights',en:'Mallorca Nights'}, genre:{de:'Rache · Mallorca',en:'Revenge · Mallorca'},
+      total:15, bg:'#2A1714', glow:'#4A271D', brand:false, eps:[
+      {t:{de:'Zurück auf der Insel',en:'Back on the Island'}, s:{de:'Zehn Jahre nach dem Skandal kehrt Lena zurück. Reich und unerkannt.',en:'Ten years after the scandal, Lena returns. Rich and unrecognised.'}},
+      {t:{de:'Die Einladung',en:'The Invitation'}, s:{de:'Ihr Ex heiratet. Ihre frühere beste Freundin.',en:'Her ex is getting married. To her former best friend.'}},
+      {t:{de:'Ein Glas zu viel',en:'One Glass Too Many'}, s:{de:'Lena kennt das Geheimnis der Braut.',en:'Lena knows the bride’s secret.'}},
+      {t:{de:'Die Rede',en:'The Speech'}, s:{de:'Vor 200 Gästen greift Lena zum Mikrofon.',en:'In front of 200 guests, Lena takes the microphone.'}}
+    ]},
+    { title:{de:'Zweite Halbzeit',en:'Second Half'}, genre:{de:'Liebe · Fußball',en:'Romance · Football'},
+      total:10, bg:'#132219', glow:'#1F3D2A', brand:true, eps:[
+      {t:{de:'Der Neue',en:'The New Guy'}, s:{de:'Der Star-Stürmer wechselt zum Absteiger. Die Physiotherapeutin kennt ihn von früher.',en:'The star striker joins a relegated club. The physio knows him from before.'}},
+      {t:{de:'Kabinengeflüster',en:'Locker Room Rumours'}, s:{de:'Ein Foto der beiden geht viral.',en:'A photo of the two goes viral.'}},
+      {t:{de:'Das Derby',en:'The Derby'}, s:{de:'Er muss sich entscheiden: Karriere oder sie.',en:'He has to choose: his career or her.'}},
+      {t:{de:'Verletzt',en:'Injured'}, s:{de:'Ein Foul in der 89. Minute.',en:'A foul in the 89th minute.'}}
+    ]}
+  ];
+  var FREE = 3, COST = 5;
+  var PACKS = [
+    {n:50,label:'50 Tokens',sub:'10 Folgen',price:'2,99 €'},
+    {n:120,label:'120 Tokens',sub:'24 Folgen · beliebt',price:'5,99 €',pop:true},
+    {n:300,label:'300 Tokens',sub:'60 Folgen',price:'12,99 €'}
+  ];
+  var st = {s:0, ep:1, tokens:10, unlocked:{}, shop:false, lang:'de', liked:{}};
+  var $ = function(id){return document.getElementById(id);};
+  var timer = null;
+
+  function flash(msg){
+    clearTimeout(timer); $('toast').textContent = msg; $('toast').hidden = false;
+    timer = setTimeout(function(){ $('toast').hidden = true; }, 1800);
+  }
+  function isLocked(s, ep){ return ep > FREE && !st.unlocked[s+'-'+ep]; }
+  function nextEp(){
+    var S = SERIES[st.s];
+    if (st.shop || isLocked(st.s, st.ep)) return;
+    if (st.ep < S.total) { st.ep++; render(); } else flash('Staffel-Ende. Nächste Staffel folgt.');
+  }
+  function prevEp(){ if (st.shop) return; if (st.ep > 1) { st.ep--; render(); } }
+  function nextSeries(){ if (st.shop) return; st.s = (st.s+1) % SERIES.length; st.ep = 1; render(); }
+  function prevSeries(){ if (st.shop) return; st.s = (st.s+SERIES.length-1) % SERIES.length; st.ep = 1; render(); }
+  function unlock(){
+    if (st.tokens < COST) return;
+    st.tokens -= COST; st.unlocked[st.s+'-'+st.ep] = true; render(); flash('Folge '+st.ep+' freigeschaltet');
+  }
+  function buy(n){ st.tokens += n; st.shop = false; render(); flash('+'+n+' Tokens (Demo)'); }
+  function openShop(){ st.shop = true; render(); }
+
+  function render(){
+    var S = SERIES[st.s], L = st.lang, e = S.eps[st.ep-1];
+    var locked = isLocked(st.s, st.ep), free = st.ep <= FREE;
+    $('stage').style.background = S.bg;
+    $('stage').style.filter = locked ? 'blur(6px)' : 'none';
+    $('glow').style.background = S.glow;
+    $('epnum').textContent = String(st.ep).padStart(2,'0');
+    $('scene').textContent = e ? e.s[L] : (L==='de' ? 'Die Geschichte spitzt sich zu.' : 'The story escalates.');
+    var segs = ''; for (var i=0;i<S.total;i++) segs += '<i class="'+(i<st.ep?'on':'')+'"></i>';
+    $('segs').innerHTML = segs;
+    $('langBtn').textContent = L==='de' ? 'DE' : 'EN';
+    $('tokens').textContent = st.tokens;
+    $('brand').hidden = !S.brand;
+    $('prevBtn').style.opacity = st.ep > 1 ? '1' : '0.35';
+    var liked = !!st.liked[st.s];
+    $('likeIcon').setAttribute('fill', liked ? '#FF6B3D' : 'none');
+    $('likeIcon').setAttribute('stroke', liked ? '#FF6B3D' : '#F5F3EE');
+    $('genre').textContent = S.genre[L];
+    $('title').textContent = S.title[L];
+    $('eplabel').textContent = 'Folge '+st.ep+' von '+S.total;
+    var b = $('badge');
+    b.textContent = free ? 'GRATIS' : (locked ? COST+' TOKENS' : 'FREIGESCHALTET');
+    b.style.background = free ? '#F5F3EE' : (locked ? '#FF6B3D' : 'rgba(245,243,238,0.2)');
+    b.style.color = (free || locked) ? '#141413' : '#F5F3EE';
+    $('eptitle').textContent = e ? e.t[L] : (L==='de' ? 'Folge '+st.ep : 'Episode '+st.ep);
+    $('hint').textContent = st.ep < S.total ? 'Nach links wischen: Folge '+(st.ep+1) : 'Staffel-Ende · nach oben wischen für die nächste Serie';
+
+    $('paywall').classList.toggle('show', locked);
+    $('pwText').textContent = 'Folge 1 bis '+FREE+' waren gratis. Schalte Folge '+st.ep+' frei und erfahre, wie es weitergeht.';
+    $('pwTokens').textContent = st.tokens;
+    var can = st.tokens >= COST;
+    $('unlockBtn').hidden = !can; $('pwShop1').hidden = !can; $('pwShop2').hidden = can;
+
+    $('shop').classList.toggle('show', st.shop);
+    $('shopTokens').textContent = st.tokens;
+  }
+
+  // Shop-Pakete
+  PACKS.forEach(function(p){
+    var btn = document.createElement('button');
+    btn.className = 'pack' + (p.pop ? ' pop' : '');
+    btn.innerHTML = '<span><b>'+p.label+'</b><small>'+p.sub+'</small></span><b>'+p.price+'</b>';
+    btn.addEventListener('click', function(){ buy(p.n); });
+    $('packs').appendChild(btn);
+  });
+
+  // Buttons
+  $('nextBtn').onclick = nextEp; $('prevBtn').onclick = prevEp;
+  $('seriesBtn').onclick = nextSeries;
+  $('tokBtn').onclick = openShop; $('pwShop1').onclick = openShop; $('pwShop2').onclick = openShop;
+  $('closeShop').onclick = function(){ st.shop = false; render(); };
+  $('unlockBtn').onclick = unlock; $('backBtn').onclick = prevEp;
+  $('langBtn').onclick = function(){ var was = st.lang; st.lang = was==='de' ? 'en' : 'de'; render(); flash(was==='de' ? 'Englische Version' : 'Deutsche Version'); };
+  $('likeBtn').onclick = function(){ st.liked[st.s] = !st.liked[st.s]; render(); };
+  $('shareBtn').onclick = function(){ flash('Link kopiert (Demo)'); };
+  document.querySelectorAll('nav a').forEach(function(a){ a.addEventListener('click', function(ev){ ev.preventDefault(); if(!a.classList.contains('cur')) flash('Kommt später (Demo)'); }); });
+
+  // Wischen (Maus und Touch)
+  var sx=0, sy=0, down=false, lastWheel=0, stage=$('stage');
+  stage.addEventListener('pointerdown', function(ev){ sx=ev.clientX; sy=ev.clientY; down=true; });
+  stage.addEventListener('pointerup', function(ev){
+    if(!down) return; down=false;
+    var dx=ev.clientX-sx, dy=ev.clientY-sy;
+    if (Math.max(Math.abs(dx),Math.abs(dy)) < 30) return;
+    if (Math.abs(dx) > Math.abs(dy)) { if (dx<0) nextEp(); else prevEp(); }
+    else { if (dy<0) nextSeries(); else prevSeries(); }
+  });
+  stage.addEventListener('pointercancel', function(){ down=false; });
+  $('phone').addEventListener('wheel', function(ev){
+    var now=Date.now();
+    if (Math.abs(ev.deltaY) < 30 || now-lastWheel < 700) return;
+    lastWheel=now; if (ev.deltaY>0) nextSeries(); else prevSeries();
+  }, {passive:true});
+  // Pfeiltasten
+  document.addEventListener('keydown', function(ev){
+    if (ev.key==='ArrowRight') nextEp(); else if (ev.key==='ArrowLeft') prevEp();
+    else if (ev.key==='ArrowDown') nextSeries(); else if (ev.key==='ArrowUp') prevSeries();
+    else if (ev.key==='Escape' && st.shop) { st.shop=false; render(); }
+  });
+
+  // Auf kleinen Bildschirmen (Laptop) das Handy passend verkleinern
+  function fit(){
+    var ph=$('phone');
+    if (window.innerWidth <= 500) { ph.style.zoom=''; return; }
+    var z=Math.min(1,(window.innerHeight-48)/844);
+    ph.style.zoom = z<1 ? z : '';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  render();
+})();
+</script>
+</body>
+</html>

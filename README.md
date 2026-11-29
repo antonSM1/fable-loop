@@ -17,7 +17,7 @@ Wir bauen eine **B2C-App für KI-produzierte Microdramas**: vertikale Kurzserien
 | Fokus | B2C entschieden (Anton, 14.11.), B2B-Studio verworfen |
 | Bewertung | ca. **2,9 / 5**, wenn organische Reichweite trägt; ca. **2,35**, wenn wir Ads kaufen müssen |
 | Märkte | „DACH first, global-ready“: jede Serie DE + EN, DE/US-Split im Test |
-| Prototyp | Klickbarer Feed-Prototyp existiert (Design-Mockup), **keine echte Demo-App** |
+| Prototyp | Klickbarer Entwurf in [prototyp/index.html](prototyp/index.html), **keine echte Demo-App** |
 | Serien | 2 Pilotserien ausgewählt: **„Die Praktikantin“** und **„Mallorca Nights“**, je 10 Folgen geplant |
 | Name | Intern „Fable Loop“, Marke vor Launch prüfen |
 | Validierung | Noch nicht gestartet |
@@ -34,7 +34,7 @@ Wir bauen eine **B2C-App für KI-produzierte Microdramas**: vertikale Kurzserien
 | [docs/naming.md](docs/naming.md) | Namenssuche, geprüfte Namen, Ergebnis |
 | [docs/offene-fragen.md](docs/offene-fragen.md) | Offene Entscheidungen und Fragen |
 | [docs/quellen.md](docs/quellen.md) | Alle Quellen gesammelt |
-| [prototyp/](prototyp/) | Quelltext des klickbaren Feed-Prototyps |
+| [prototyp/index.html](prototyp/index.html) | **Klickbarer App-Entwurf**: herunterladen und im Browser öffnen |
 
 **Konvention:** In allen Dokumenten sind **Fakten mit Quelle** verlinkt. Alles ohne Quelle oder mit „(Annahme)“ markiert ist unsere Einschätzung und muss der Test bestätigen.
 

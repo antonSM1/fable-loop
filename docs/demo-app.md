@@ -4,7 +4,11 @@
 
 ## 1. Klickbarer Prototyp (16.11.2026)
 
-Ein Design-Mockup des Feeds (390×844, Handy-Format). Quelltext liegt in [`../prototyp/feed-prototyp.dc.html`](../prototyp/feed-prototyp.dc.html). Hinweis: Die Datei ist im Format des Claude-Design-Canvas geschrieben und läuft nicht eigenständig im Browser. Sie dient als Referenz für Aufbau, Texte und Logik.
+Ein Design-Mockup des Feeds (390×844, Handy-Format).
+
+**Zum Durchklicken:** [`../prototyp/index.html`](../prototyp/index.html) herunterladen und im Browser öffnen (Doppelklick). Eigenständige Datei ohne Build und ohne externe Abhängigkeiten, funktioniert am Laptop (Maus, Mausrad, Pfeiltasten) und am Handy (Wischen).
+
+Der Original-Quelltext aus dem Claude-Design-Canvas liegt zusätzlich in [`../prototyp/feed-prototyp.dc.html`](../prototyp/feed-prototyp.dc.html) (läuft nicht eigenständig, nur Referenz).
 
 **Bedienung:**
 - **Hoch/runter wischen oder scrollen:** nächste/vorherige Serie.
