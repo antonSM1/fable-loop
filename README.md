@@ -29,12 +29,14 @@ Wir bauen eine **B2C-App für KI-produzierte Microdramas**: vertikale Kurzserien
 | [docs/businessplan.md](docs/businessplan.md) | Stand der Idee & Mini-Businessplan: Produkt, Markt, Unit Economics, Go-to-Market, Risiken, Roadmap |
 | [docs/bewertung.md](docs/bewertung.md) | Grobbewertung, Challenge mit Fakten, Devil's Advocate, Entscheidungsverlauf |
 | [docs/validierungsplan.md](docs/validierungsplan.md) | Content-Test, Paywall-Test (Stripe), zweite Serie, Kill-Kriterien |
-| [docs/finanzierung-5-10k.md](docs/finanzierung-5-10k.md) | Kleinfinanzierung 5–10k €: Optionen, Fristen, Top 3 (Details in [.xlsx](docs/finanzierung-5-10k.xlsx)) |
+| [docs/finanzierung-5-10k.md](docs/finanzierung-5-10k.md) | Kleinfinanzierung 5–10k € ohne VC: Top 3, EXIST, Alumni-Programme (WHU/LSE/INSEAD), Next Steps |
+| [docs/finanzierung-5-10k.xlsx](docs/finanzierung-5-10k.xlsx) | Excel für die Ideen-Liste: 27 Finanzierungsoptionen mit Betrag, Voraussetzungen, Dauer, Verwässerung, Fit, Fristen, Quellen (herunterladen, GitHub zeigt keine Vorschau) |
 | [docs/serien.md](docs/serien.md) | Serienideen (6) und Folgenpläne der 2 Pilotserien |
 | [docs/demo-app.md](docs/demo-app.md) | Prototyp, Feed-UX, Konzept für die echte Web-App |
 | [docs/naming.md](docs/naming.md) | Namenssuche, geprüfte Namen, Ergebnis |
 | [docs/offene-fragen.md](docs/offene-fragen.md) | Offene Entscheidungen und Fragen |
 | [docs/quellen.md](docs/quellen.md) | Alle Quellen gesammelt |
+| [prototyp/README.md](prototyp/README.md) | Anleitung zum Prototyp und Erklärung der Referenzdatei [feed-prototyp.dc.html](prototyp/feed-prototyp.dc.html) |
 | [prototyp/index.html](prototyp/index.html) | **Klickbarer App-Entwurf**: herunterladen und im Browser öffnen, oder online: [Fable Loop Prototyp](https://claude.ai/artifact/9y4X7gGRfSRGQQHuwd28Vn) (privat, nur nach Freigabe sichtbar) |
 
 **Konvention:** In allen Dokumenten sind **Fakten mit Quelle** verlinkt. Alles ohne Quelle oder mit „(Annahme)“ markiert ist unsere Einschätzung und muss der Test bestätigen.
