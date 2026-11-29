@@ -34,7 +34,7 @@ Wir bauen eine **B2C-App für KI-produzierte Microdramas**: vertikale Kurzserien
 | [docs/naming.md](docs/naming.md) | Namenssuche, geprüfte Namen, Ergebnis |
 | [docs/offene-fragen.md](docs/offene-fragen.md) | Offene Entscheidungen und Fragen |
 | [docs/quellen.md](docs/quellen.md) | Alle Quellen gesammelt |
-| [prototyp/index.html](prototyp/index.html) | **Klickbarer App-Entwurf**: herunterladen und im Browser öffnen |
+| [prototyp/index.html](prototyp/index.html) | **Klickbarer App-Entwurf**: herunterladen und im Browser öffnen, oder online: [Fable Loop Prototyp](https://claude.ai/artifact/9y4X7gGRfSRGQQHuwd28Vn) (privat, nur nach Freigabe sichtbar) |
 
 **Konvention:** In allen Dokumenten sind **Fakten mit Quelle** verlinkt. Alles ohne Quelle oder mit „(Annahme)“ markiert ist unsere Einschätzung und muss der Test bestätigen.
 

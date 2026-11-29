@@ -6,7 +6,7 @@
 
 Ein Design-Mockup des Feeds (390×844, Handy-Format).
 
-**Zum Durchklicken:** [`../prototyp/index.html`](../prototyp/index.html) herunterladen und im Browser öffnen (Doppelklick). Eigenständige Datei ohne Build und ohne externe Abhängigkeiten, funktioniert am Laptop (Maus, Mausrad, Pfeiltasten) und am Handy (Wischen).
+**Zum Durchklicken:** [`../prototyp/index.html`](../prototyp/index.html) herunterladen und im Browser öffnen (Doppelklick). Eigenständige Datei ohne Build und ohne externe Abhängigkeiten, funktioniert am Laptop (Maus, Mausrad, Pfeiltasten) und am Handy (Wischen). Online-Version (privat, nur nach Freigabe über „Teilen“ sichtbar): https://claude.ai/artifact/9y4X7gGRfSRGQQHuwd28Vn
 
 Der Original-Quelltext aus dem Claude-Design-Canvas liegt zusätzlich in [`../prototyp/feed-prototyp.dc.html`](../prototyp/feed-prototyp.dc.html) (läuft nicht eigenständig, nur Referenz).
 

@@ -12,6 +12,8 @@ Klickbarer Entwurf der App (Stand 16.11.2026). **Datei herunterladen und im Brow
 
 Annahmen: 5 Tokens pro Folge, 50 Tokens = 2,99 € (Beispielpreise). Videos sind Platzhalter für KI-Szenen, Serien und Marke sind erfunden. Keine echte Zahlung.
 
+Online-Version (privat, nur nach Freigabe über „Teilen“ sichtbar): https://claude.ai/artifact/9y4X7gGRfSRGQQHuwd28Vn
+
 Tipp: Über GitHub Pages (Settings › Pages) lässt sich die Datei auch als Link teilen, z. B. aufs Handy.
 
 ## Referenz: `feed-prototyp.dc.html`
