@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Microdrama App Feed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FF6B3D}a:hover{color:#FF8A63}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0B0F; color: #F5F3EE; font-family: Inter, system-ui, sans-serif; user-select: none">
+
+<div onPointerDown="{{onDown}}" onPointerUp="{{onUp}}" onWheel="{{onWheel}}" style="position: absolute; inset: 0; background: {{bg}}; touch-action: none; cursor: grab; filter: {{blur}}">
+<div aria-hidden="true" style="position: absolute; top: 150px; left: 65px; width: 260px; height: 260px; border-radius: 50%; background: {{glow}}"></div>
+<div aria-hidden="true" style="position: absolute; top: 420px; left: 0; right: 0; text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 140px; font-weight: 700; color: rgba(245,243,238,0.05); line-height: 1">{{epNum}}</div>
+<div style="position: absolute; top: 250px; left: 40px; right: 40px; text-align: center; pointer-events: none">
+<div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(245,243,238,0.7)">Platzhalter KI-Szene</div>
+<div style="margin-top: 10px; font-size: 17px; line-height: 1.45; font-weight: 500">{{scene}}</div>
+</div>
+</div>
+
+<div style="position: absolute; top: 0; left: 0; right: 0; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 4px">
+<sc-for list="{{segs}}" as="seg" hint-placeholder-count="12">
+<div style="flex: 1; height: 3px; border-radius: 2px; background: {{seg.bg}}"></div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; gap: 16px; align-items: baseline">
+<span style="font-size: 17px; font-weight: 700">Für dich</span>
+<span style="font-size: 15px; color: rgba(245,243,238,0.7)">Neu</span>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<button onClick="{{toggleLang}}" aria-label="Sprache wechseln" style="height: 36px; min-width: 44px; padding: 0 10px; border-radius: 18px; border: 1px solid rgba(245,243,238,0.35); background: rgba(11,11,15,0.4); color: #F5F3EE; font-size: 13px; font-weight: 600; cursor: pointer">{{langLabel}}</button>
+<button onClick="{{openShop}}" aria-label="Token-Guthaben, Shop öffnen" style="height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: rgba(11,11,15,0.55); color: #F5F3EE; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB23D" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H10"></path></svg>
+<span>{{tokens}}</span>
+</button>
+</div>
+</div>
+<sc-if value="{{hasBrand}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; padding: 5px 10px; border-radius: 6px; background: rgba(245,243,238,0.14); font-size: 12px; font-weight: 500">Präsentiert von [MARKE]</div>
+</sc-if>
+</div>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; top: 120px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 20px; background: #F5F3EE; color: #141413; font-size: 13px; font-weight: 600; white-space: nowrap; z-index: 5">{{toast}}</div>
+</sc-if>
+
+<button onClick="{{prevEp}}" aria-label="Vorherige Folge" style="position: absolute; left: 8px; top: 400px; width: 44px; height: 44px; border-radius: 22px; border: none; background: rgba(11,11,15,0.35); color: #F5F3EE; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{prevOpacity}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</button>
+<button onClick="{{nextEp}}" aria-label="Nächste Folge" style="position: absolute; right: 8px; top: 400px; width: 44px; height: 44px; border-radius: 22px; border: none; background: rgba(11,11,15,0.35); color: #F5F3EE; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+
+<div style="position: absolute; right: 10px; bottom: 200px; display: flex; flex-direction: column; gap: 14px; align-items: center">
+<button onClick="{{toggleLike}}" aria-label="Serie merken" style="width: 48px; border: none; background: none; color: #F5F3EE; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="{{likeFill}}" stroke="{{likeStroke}}" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+<span>Merken</span>
+</button>
+<button onClick="{{showToastShare}}" aria-label="Teilen" style="width: 48px; border: none; background: none; color: #F5F3EE; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"></path></svg>
+<span>Teilen</span>
+</button>
+<button onClick="{{nextSeries}}" aria-label="Nächste Serie" style="width: 48px; border: none; background: none; color: #F5F3EE; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+<span>Serie</span>
+</button>
+</div>
+
+<div style="position: absolute; left: 16px; right: 76px; bottom: 92px; display: flex; flex-direction: column; gap: 6px; pointer-events: none">
+<div style="font-size: 12px; color: rgba(245,243,238,0.75)">{{genre}}</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15">{{title}}</div>
+<div style="display: flex; gap: 8px; align-items: center; font-size: 14px">
+<span style="font-weight: 600">{{epLabel}}</span>
+<span style="padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; background: {{badgeBg}}; color: {{badgeFg}}">{{badge}}</span>
+</div>
+<div style="font-size: 14px; line-height: 1.4; color: rgba(245,243,238,0.85)">{{epTitle}}</div>
+<div style="margin-top: 4px; font-size: 12px; color: #FF8A63; font-weight: 600">{{hint}}</div>
+</div>
+
+<nav aria-label="Hauptnavigation" style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #0B0B0F; border-top: 1px solid rgba(245,243,238,0.1); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #F5F3EE; text-decoration: none; font-size: 11px; font-weight: 600">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"></rect><path d="M10.5 9.5l4 2.5-4 2.5z"></path></svg>Feed</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: rgba(245,243,238,0.7); text-decoration: none; font-size: 11px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Entdecken</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: rgba(245,243,238,0.7); text-decoration: none; font-size: 11px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"></path></svg>Meine Serien</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: rgba(245,243,238,0.7); text-decoration: none; font-size: 11px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>Profil</a>
+</nav>
+
+<sc-if value="{{locked}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(11,11,15,0.55); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 4">
+<div style="width: 100%; box-sizing: border-box; padding: 28px 24px 20px; border-radius: 20px; background: #17171D; border: 1px solid rgba(245,243,238,0.12); display: flex; flex-direction: column; gap: 14px; text-align: center">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FF6B3D" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="align-self: center"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Wie geht es weiter?</div>
+<div style="font-size: 15px; line-height: 1.45; color: rgba(245,243,238,0.8)">{{paywallText}}</div>
+<div style="font-size: 13px; color: rgba(245,243,238,0.7)">Dein Guthaben: {{tokens}} Tokens</div>
+<sc-if value="{{canUnlock}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{unlock}}" style="height: 52px; border-radius: 26px; border: none; background: #FF6B3D; color: #141413; font-size: 16px; font-weight: 700; cursor: pointer">Für 5 Tokens freischalten</button>
+<button onClick="{{openShop}}" style="height: 44px; border-radius: 22px; border: 1px solid rgba(245,243,238,0.3); background: none; color: #F5F3EE; font-size: 14px; font-weight: 600; cursor: pointer">Tokens kaufen</button>
+</sc-if>
+<sc-if value="{{cantUnlock}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{openShop}}" style="height: 52px; border-radius: 26px; border: none; background: #FF6B3D; color: #141413; font-size: 16px; font-weight: 700; cursor: pointer">Tokens kaufen</button>
+</sc-if>
+<button onClick="{{prevEp}}" style="height: 44px; border: none; background: none; color: rgba(245,243,238,0.75); font-size: 13px; cursor: pointer">Zurück zu Folge 3</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{shop}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(11,11,15,0.6); display: flex; flex-direction: column; justify-content: flex-end; z-index: 6">
+<div role="dialog" aria-label="Token-Shop" style="padding: 20px 20px 28px; border-radius: 24px 24px 0 0; background: #17171D; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Tokens kaufen</div>
+<button onClick="{{closeShop}}" aria-label="Shop schließen" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: rgba(245,243,238,0.08); color: #F5F3EE; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+<div style="font-size: 13px; color: rgba(245,243,238,0.7)">1 Folge = 5 Tokens. Guthaben: {{tokens}}</div>
+<sc-for list="{{packs}}" as="pack" hint-placeholder-count="3">
+<button onClick="{{pack.buy}}" style="height: 64px; padding: 0 18px; border-radius: 14px; border: 1px solid {{pack.border}}; background: rgba(245,243,238,0.04); color: #F5F3EE; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left">
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 700">{{pack.label}}</span>
+<span style="font-size: 12px; color: rgba(245,243,238,0.7)">{{pack.sub}}</span>
+</span>
+<span style="font-size: 16px; font-weight: 700">{{pack.price}}</span>
+</button>
+</sc-for>
+<div style="font-size: 11px; color: rgba(245,243,238,0.7); text-align: center">Beispielpreise. Demo, keine echte Zahlung.</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SERIES = [
+  {
+    title: { de: 'Das Erbe von Falkenau', en: 'The Falkenau Inheritance' },
+    genre: { de: 'Familiendrama · Alpen', en: 'Family drama · Alps' },
+    total: 12, bg: '#17202E', glow: '#22324A', brand: false,
+    eps: [
+      { t: { de: 'Das Testament', en: 'The Will' }, s: { de: 'Anna erbt alles. Ihre Brüder erfahren es bei der Beerdigung.', en: 'Anna inherits everything. Her brothers find out at the funeral.' } },
+      { t: { de: 'Der Fremde im Schnee', en: 'The Stranger in the Snow' }, s: { de: 'Ein Mann steht vor dem Schloss und behauptet, der wahre Erbe zu sein.', en: 'A man at the gate claims to be the true heir.' } },
+      { t: { de: 'Was Vater verschwieg', en: 'What Father Kept Quiet' }, s: { de: 'Im Tresor liegt ein zweites Testament. Mit einem anderen Namen.', en: 'The safe holds a second will. With a different name.' } },
+      { t: { de: 'Die Nacht im Turm', en: 'Night in the Tower' }, s: { de: 'Der Turm brennt. Jemand hat das Feuer gelegt.', en: 'The tower is on fire. Someone set it.' } }
+    ]
+  },
+  {
+    title: { de: 'Mallorca Nights', en: 'Mallorca Nights' },
+    genre: { de: 'Rache · Mallorca', en: 'Revenge · Mallorca' },
+    total: 15, bg: '#2A1714', glow: '#4A271D', brand: false,
+    eps: [
+      { t: { de: 'Zurück auf der Insel', en: 'Back on the Island' }, s: { de: 'Zehn Jahre nach dem Skandal kehrt Lena zurück. Reich und unerkannt.', en: 'Ten years after the scandal, Lena returns. Rich and unrecognised.' } },
+      { t: { de: 'Die Einladung', en: 'The Invitation' }, s: { de: 'Ihr Ex heiratet. Ihre frühere beste Freundin.', en: 'Her ex is getting married. To her former best friend.' } },
+      { t: { de: 'Ein Glas zu viel', en: 'One Glass Too Many' }, s: { de: 'Lena kennt das Geheimnis der Braut.', en: 'Lena knows the bride’s secret.' } },
+      { t: { de: 'Die Rede', en: 'The Speech' }, s: { de: 'Vor 200 Gästen greift Lena zum Mikrofon.', en: 'In front of 200 guests, Lena takes the microphone.' } }
+    ]
+  },
+  {
+    title: { de: 'Zweite Halbzeit', en: 'Second Half' },
+    genre: { de: 'Liebe · Fußball', en: 'Romance · Football' },
+    total: 10, bg: '#132219', glow: '#1F3D2A', brand: true,
+    eps: [
+      { t: { de: 'Der Neue', en: 'The New Guy' }, s: { de: 'Der Star-Stürmer wechselt zum Absteiger. Die Physiotherapeutin kennt ihn von früher.', en: 'The star striker joins a relegated club. The physio knows him from before.' } },
+      { t: { de: 'Kabinengeflüster', en: 'Locker Room Rumours' }, s: { de: 'Ein Foto der beiden geht viral.', en: 'A photo of the two goes viral.' } },
+      { t: { de: 'Das Derby', en: 'The Derby' }, s: { de: 'Er muss sich entscheiden: Karriere oder sie.', en: 'He has to choose: his career or her.' } },
+      { t: { de: 'Verletzt', en: 'Injured' }, s: { de: 'Ein Foul in der 89. Minute.', en: 'A foul in the 89th minute.' } }
+    ]
+  }
+];
+var FREE = 3;
+var COST = 5;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { s: 0, ep: 1, tokens: 10, unlocked: {}, shop: false, lang: 'de', toast: '', liked: {} };
+    this.sx = 0; this.sy = 0; this.isDown = false; this.lastWheel = 0; this.timer = null;
+  }
+  componentWillUnmount() { if (this.timer) clearTimeout(this.timer); }
+  flash(msg) {
+    if (this.timer) clearTimeout(this.timer);
+    this.setState({ toast: msg });
+    this.timer = setTimeout(() => this.setState({ toast: '' }), 1800);
+  }
+  isLocked(s, ep) { return ep > FREE && !this.state.unlocked[s + '-' + ep]; }
+  nextEp() {
+    var st = this.state, S = SERIES[st.s];
+    if (st.shop || this.isLocked(st.s, st.ep)) return;
+    if (st.ep < S.total) this.setState({ ep: st.ep + 1 });
+    else this.flash('Staffel-Ende. Nächste Staffel folgt.');
+  }
+  prevEp() {
+    if (this.state.shop) return;
+    if (this.state.ep > 1) this.setState({ ep: this.state.ep - 1 });
+  }
+  nextSeries() {
+    if (this.state.shop) return;
+    this.setState({ s: (this.state.s + 1) % SERIES.length, ep: 1 });
+  }
+  prevSeries() {
+    if (this.state.shop) return;
+    this.setState({ s: (this.state.s + SERIES.length - 1) % SERIES.length, ep: 1 });
+  }
+  unlock() {
+    var st = this.state;
+    if (st.tokens < COST) return;
+    var u = Object.assign({}, st.unlocked);
+    u[st.s + '-' + st.ep] = true;
+    this.setState({ tokens: st.tokens - COST, unlocked: u });
+    this.flash('Folge ' + st.ep + ' freigeschaltet');
+  }
+  buy(n) {
+    this.setState({ tokens: this.state.tokens + n, shop: false });
+    this.flash('+' + n + ' Tokens (Demo)');
+  }
+  renderVals() {
+    var st = this.state, S = SERIES[st.s], L = st.lang;
+    var e = S.eps[st.ep - 1];
+    var epTitle = e ? e.t[L] : (L === 'de' ? 'Folge ' + st.ep : 'Episode ' + st.ep);
+    var scene = e ? e.s[L] : (L === 'de' ? 'Die Geschichte spitzt sich zu.' : 'The story escalates.');
+    var locked = this.isLocked(st.s, st.ep);
+    var free = st.ep <= FREE;
+    var segs = [];
+    for (var i = 0; i < S.total; i++) segs.push({ bg: i < st.ep ? '#F5F3EE' : 'rgba(245,243,238,0.25)' });
+    var liked = !!st.liked[st.s];
+    var self = this;
+    var packs = [
+      { n: 50, label: '50 Tokens', sub: '10 Folgen', price: '2,99 €' },
+      { n: 120, label: '120 Tokens', sub: '24 Folgen · beliebt', price: '5,99 €' },
+      { n: 300, label: '300 Tokens', sub: '60 Folgen', price: '12,99 €' }
+    ].map(function (p, idx) {
+      return Object.assign({}, p, { border: idx === 1 ? '#FF6B3D' : 'rgba(245,243,238,0.15)', buy: function () { self.buy(p.n); } });
+    });
+    return {
+      bg: S.bg, glow: S.glow, blur: locked ? 'blur(6px)' : 'none',
+      epNum: String(st.ep).padStart(2, '0'),
+      scene: scene, title: S.title[L], genre: S.genre[L], epTitle: epTitle,
+      epLabel: 'Folge ' + st.ep + ' von ' + S.total,
+      badge: free ? 'GRATIS' : (locked ? COST + ' TOKENS' : 'FREIGESCHALTET'),
+      badgeBg: free ? '#F5F3EE' : (locked ? '#FF6B3D' : 'rgba(245,243,238,0.2)'),
+      badgeFg: free ? '#141413' : (locked ? '#141413' : '#F5F3EE'),
+      hint: st.ep < S.total ? 'Nach links wischen: Folge ' + (st.ep + 1) : 'Staffel-Ende · nach oben wischen für die nächste Serie',
+      segs: segs, tokens: st.tokens, hasBrand: S.brand, toast: st.toast,
+      langLabel: L === 'de' ? 'DE' : 'EN',
+      prevOpacity: st.ep > 1 ? '1' : '0.35',
+      likeFill: liked ? '#FF6B3D' : 'none', likeStroke: liked ? '#FF6B3D' : '#F5F3EE',
+      locked: locked, canUnlock: st.tokens >= COST, cantUnlock: st.tokens < COST,
+      paywallText: 'Folge 1 bis ' + FREE + ' waren gratis. Schalte Folge ' + st.ep + ' frei und erfahre, wie es weitergeht.',
+      shop: st.shop, packs: packs,
+      onDown: function (ev) { self.sx = ev.clientX; self.sy = ev.clientY; self.isDown = true; },
+      onUp: function (ev) {
+        if (!self.isDown) return; self.isDown = false;
+        var dx = ev.clientX - self.sx, dy = ev.clientY - self.sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+        if (Math.abs(dx) > Math.abs(dy)) { if (dx < 0) self.nextEp(); else self.prevEp(); }
+        else { if (dy < 0) self.nextSeries(); else self.prevSeries(); }
+      },
+      onWheel: function (ev) {
+        var now = Date.now();
+        if (Math.abs(ev.deltaY) < 30 || now - self.lastWheel < 700) return;
+        self.lastWheel = now;
+        if (ev.deltaY > 0) self.nextSeries(); else self.prevSeries();
+      },
+      nextEp: function () { self.nextEp(); },
+      prevEp: function () { self.prevEp(); },
+      nextSeries: function () { self.nextSeries(); },
+      unlock: function () { self.unlock(); },
+      openShop: function () { self.setState({ shop: true }); },
+      closeShop: function () { self.setState({ shop: false }); },
+      toggleLang: function () { self.setState({ lang: st.lang === 'de' ? 'en' : 'de' }); self.flash(st.lang === 'de' ? 'Englische Version' : 'Deutsche Version'); },
+      toggleLike: function () { var l = Object.assign({}, st.liked); l[st.s] = !l[st.s]; self.setState({ liked: l }); },
+      showToastShare: function () { self.flash('Link kopiert (Demo)'); }
+    };
+  }
+}
+</script>
+</body>
+</html>
