@@ -29,6 +29,7 @@ Wir bauen eine **B2C-App für KI-produzierte Microdramas**: vertikale Kurzserien
 | [docs/businessplan.md](docs/businessplan.md) | Stand der Idee & Mini-Businessplan: Produkt, Markt, Unit Economics, Go-to-Market, Risiken, Roadmap |
 | [docs/bewertung.md](docs/bewertung.md) | Grobbewertung, Challenge mit Fakten, Devil's Advocate, Entscheidungsverlauf |
 | [docs/validierungsplan.md](docs/validierungsplan.md) | Content-Test, Paywall-Test (Stripe), zweite Serie, Kill-Kriterien |
+| [docs/finanzierung-5-10k.md](docs/finanzierung-5-10k.md) | Kleinfinanzierung 5–10k €: Optionen, Fristen, Top 3 (Details in [.xlsx](docs/finanzierung-5-10k.xlsx)) |
 | [docs/serien.md](docs/serien.md) | Serienideen (6) und Folgenpläne der 2 Pilotserien |
 | [docs/demo-app.md](docs/demo-app.md) | Prototyp, Feed-UX, Konzept für die echte Web-App |
 | [docs/naming.md](docs/naming.md) | Namenssuche, geprüfte Namen, Ergebnis |
